@@ -1,0 +1,17 @@
+{
+  "title": "示例标题：夏日通勤穿搭分享",
+  "body": "这里填写最终小红书正文文案，可以包含换行、卖点、体验和引导互动。",
+  "topics": ["穿搭", "通勤穿搭", "夏日穿搭"],
+  "material_mode": "text_to_image",
+  "text_to_image_prompt": "根据正文生成适合小红书图文笔记的第一张配图，风格清爽、通勤、夏日感，突出穿搭重点。",
+  "text_to_image_cards": [
+    {
+      "text": "夏日通勤穿搭：清爽、利落、不过分正式，适合日常上班和下班约会。"
+    }
+  ],
+  "images": [],
+  "cover": null,
+  "visibility": "public",
+  "schedule_time": null,
+  "notes": "当前主流程使用文字配图。text_to_image_cards[].text 写入文字配图编辑页；title/body 是生成图片后最终发布页的标题和正文。"
+}

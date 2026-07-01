@@ -1,0 +1,256 @@
+{
+  "version": "0.1.0",
+  "primary_flow": "text_to_image",
+  "pages": {
+    "official_publish_video_default": {
+      "description": "登录态官方发布页，默认停留在上传视频 tab。",
+      "url_patterns": ["https://creator.xiaohongshu.com/publish/publish?source=official*"],
+      "visual_anchors": ["创作服务平台", "上传视频", "上传图文", "写长文", "发播客", "草稿箱"],
+      "elements": {
+        "publish_tab_image": {
+          "purpose": "切换到上传图文界面",
+          "action": "click",
+          "priority_locators": [
+            {"type": "text", "value": "上传图文", "scope": "top_publish_tabs"},
+            {"type": "accessibility", "role": "tab", "name": "上传图文", "status": "pending_verification"},
+            {"type": "container_text", "container_hint": "header-tabs", "text": "上传图文"},
+            {"type": "container_css_text", "container_hint": "header-tabs", "selector": "span.title", "text": "上传图文", "observed_html": "<span data-v-64eefb81=\"\" class=\"title\">上传图文</span>", "note": "不要依赖 data-v-64eefb81；它是 Vue scoped CSS 编译属性，可能变化。"}
+          ],
+          "fallback_locators": [
+            {"type": "css", "value": "#web > div > div > div > div.header > div.header-tabs > div:nth-child(5) > span", "risk": "结构位置依赖，页面改版后可能失效"},
+            {"type": "xpath", "value": "//*[@id=\"web\"]/div/div/div/div[1]/div[1]/div[5]/span", "risk": "绝对 XPath，强依赖完整 DOM 层级，只作最后 fallback"}
+          ],
+          "success_checks": ["上传图文 tab 高亮或选中", "主区域不再显示上传视频按钮", "主区域出现上传图片和文字配图按钮"],
+          "failure_checks": ["页面进入登录、验证码、人机校验或风控", "顶部 tab 栏消失", "点击后仍停留在上传视频页"],
+          "manual_handoff": ["登录", "验证码", "人机校验", "账号风控"]
+        }
+      }
+    },
+    "image_upload_page": {
+      "description": "图文上传页，顶部上传图文 tab 高亮，主区域提供上传图片和文字配图入口；当前主流程选择文字配图。",
+      "url_patterns": ["https://creator.xiaohongshu.com/publish/publish*"],
+      "visual_anchors": ["上传图文", "上传图片，或将文字生成图片", "上传图片", "文字配图", "图片大小", "图片格式", "图片分辨率"],
+      "elements": {
+        "publish_tab_image_active": {
+          "purpose": "确认当前处于图文上传 tab",
+          "action": "read",
+          "priority_locators": [{"type": "container_css_text", "container_hint": "header-tabs", "selector": "span.title", "text": "上传图文", "observed_html": "<span data-v-64eefb81=\"\" class=\"title\">上传图文</span>"}],
+          "fallback_locators": [{"type": "xpath", "value": "//*[@id=\"web\"]/div/div/div/div[1]/div[1]/div[5]/span", "risk": "绝对 XPath，仅用于确认 tab 文本"}],
+          "success_checks": ["上传图文 tab 高亮或选中", "主区域出现文字配图按钮"]
+        },
+        "text_to_image_button": {
+          "purpose": "进入文字配图流程，用文字生成图片后继续发帖",
+          "action": "click",
+          "priority_locators": [
+            {"type": "text", "value": "文字配图", "scope": "main_upload_area"},
+            {"type": "accessibility", "role": "button", "name": "文字配图", "status": "pending_verification"},
+            {"type": "container_css_text", "container_hint": "upload-content upload-wrapper", "selector": "button.text2image-button", "text": "文字配图", "status": "pending_outer_html_verification"}
+          ],
+          "fallback_locators": [
+            {"type": "css", "value": "#web > div > div > div > div.upload-content > div.upload-wrapper > div > div > div > button.d-button.d-button-default.d-button-with-content.--color-static.bold.--color-bg-fill.--color-text-paragraph.custom-button.white.upload-button.text2image-button > div > span > span > span", "risk": "指向按钮内部 span，且依赖长 class 列表和 DOM 层级；使用时应向上找到最近 button 再点击"},
+            {"type": "visual_text", "value": "文字配图", "scope": "main_upload_area", "risk": "仅有截图锚点，需点击后校验页面状态"}
+          ],
+          "success_checks": ["页面进入文字配图配置或编辑流程", "出现文本输入区、模板/样式选择或生成图片相关控件", "原图文上传页主区域消失或变为文字配图工作区"],
+          "failure_checks": ["点击后仍停留在图文上传页", "页面进入登录、验证码、人机校验或风控", "出现无法使用文字配图的提示"]
+        },
+        "image_upload_button_backup": {
+          "purpose": "备用：触发本地图片上传；当前不是主流程",
+          "action": "click_or_upload_backup",
+          "priority_locators": [
+            {"type": "text", "value": "上传图片", "scope": "main_upload_area", "status": "backup_only"},
+            {"type": "accessibility", "role": "button", "name": "上传图片", "status": "backup_only_pending_verification"}
+          ],
+          "fallback_locators": [{"type": "visual_text", "value": "上传图片", "scope": "main_upload_area", "risk": "备用路径，仅用户明确要求上传本地图片时使用"}],
+          "success_checks": ["文件选择器被触发", "input[type=file] 接收文件路径", "页面出现图片缩略图或上传进度"]
+        }
+      }
+    },
+    "text_to_image_editor_page": {
+      "description": "文字配图的写文字编辑页，用于输入生成图片的文案。",
+      "url_patterns": ["https://creator.xiaohongshu.com/publish/publish*"],
+      "visual_anchors": ["写文字", "真诚分享经验或资讯，提个问题也不错", "表情", "再写一张", "生成图片", "自动保存于"],
+      "elements": {
+        "text_to_image_editor_input": {
+          "purpose": "输入文字配图文案，不是最终笔记标题字段",
+          "action": "fill",
+          "priority_locators": [
+            {"type": "container_css", "container_hint": "card-editor-container", "selector": ".swiper-slide-active .editor-content.content-mode p", "status": "recommended_from_observed_selector"},
+            {"type": "placeholder_text", "value": "真诚分享经验或资讯，提个问题也不错", "scope": "card_editor", "status": "visual_or_text_anchor"}
+          ],
+          "fallback_locators": [
+            {"type": "css", "value": "#web > div > div > div.card-editor-container > div > div.edit-text-item-container > div > div.swiper-wrapper > div.swiper-slide.text-editor-slide.focused.swiper-slide-active > div > div.editor-content.content-mode > div > div > p", "risk": "依赖 swiper 当前激活 slide 和完整 DOM 层级；仅作 fallback"},
+            {"type": "css", "value": "#web > div > div > div.card-editor-container > div > div.edit-text-item-container > div > div.swiper-wrapper > div.swiper-slide.swiper-slide-active.text-editor-slide.focused > div > div.editor-content.content-mode > div > div > p", "risk": "与上一 selector 仅 class 顺序不同；同样只作 fallback"}
+          ],
+          "success_checks": ["p.textContent 包含目标文字配图文案", "生成图片按钮变为可点击或视觉上启用", "可选：页面显示自动保存于 HH:mm"],
+          "failure_checks": ["输入后 p.textContent 为空", "焦点未进入编辑器", "页面进入登录、验证码、人机校验或风控"]
+        },
+        "text_to_image_generate_button": {
+          "purpose": "根据输入文案生成图片",
+          "action": "click",
+          "priority_locators": [
+            {"type": "text", "value": "生成图片", "scope": "card_editor"},
+            {"type": "container_css_text", "container_hint": "edit-text-button-container", "selector": "span", "text": "生成图片"},
+            {"type": "accessibility", "role": "button", "name": "生成图片", "status": "pending_verification"}
+          ],
+          "fallback_locators": [{"type": "css", "value": "#web > div > div > div.card-editor-container > div > div.edit-text-button-container > div > span", "risk": "指向按钮内层 span；使用时应向上找到最近可点击父容器"}],
+          "preconditions": ["text_to_image_editor_input 已填入非空文案", "按钮视觉上启用"],
+          "success_checks": ["页面进入生成中状态", "出现生成结果图片或下一步确认按钮"],
+          "failure_checks": ["按钮 disabled 或点击无变化", "出现文案为空/字数限制提示", "页面进入登录、验证码、人机校验或风控"]
+        },
+        "text_to_image_add_card_button": {
+          "purpose": "新增一张文字配图卡片",
+          "action": "click_optional",
+          "priority_locators": [{"type": "text", "value": "再写一张", "scope": "card_editor"}],
+          "needed_from_user": ["再写一张按钮 HTML/selector"]
+        }
+      }
+    },
+    "text_to_image_preview_page": {
+      "description": "文字配图生成后的预览页，可选择模板并点击下一步进入最终发布编辑页。",
+      "url_patterns": ["https://creator.xiaohongshu.com/publish/publish*"],
+      "visual_anchors": ["预览图片", "选择一个喜欢的卡片", "基础", "边框", "涂鸦", "下一步", "自动保存于"],
+      "elements": {
+        "text_to_image_preview_next_button": {
+          "purpose": "确认生成图片并进入最终发布编辑页",
+          "action": "click",
+          "priority_locators": [
+            {"type": "text", "value": "下一步", "scope": "image_editor_footer"},
+            {"type": "container_css_text", "container_hint": "image-editor-container overview-footer", "selector": "button", "text": "下一步"},
+            {"type": "accessibility", "role": "button", "name": "下一步", "status": "pending_verification"}
+          ],
+          "fallback_locators": [{"type": "css", "value": "#web > div > div > div.image-editor-container > div.overview-footer > button > div > span", "risk": "指向按钮内层 span；使用时应向上找到最近 button 再点击"}],
+          "success_checks": ["页面进入最终发布编辑页", "出现最终笔记标题输入框或正文编辑器", "生成图片出现在待发布素材中"],
+          "failure_checks": ["点击后仍停留在预览图片页", "页面进入登录、验证码、人机校验或风控", "出现生成图片未完成或保存失败提示"]
+        },
+        "text_to_image_template_card": {
+          "purpose": "可选：选择文字配图模板",
+          "action": "click_optional",
+          "priority_locators": [
+            {"type": "text", "value": "基础", "scope": "template_panel"},
+            {"type": "text", "value": "边框", "scope": "template_panel"},
+            {"type": "text", "value": "涂鸦", "scope": "template_panel"}
+          ],
+          "needed_from_user": ["如需固定模板，提供目标模板 selector 或名称"]
+        }
+      }
+    },
+    "final_publish_editor_page": {
+      "description": "最终小红书笔记发布编辑页，填写标题、正文、话题，并进行发布/定时发布。",
+      "url_patterns": ["https://creator.xiaohongshu.com/publish/publish*"],
+      "visual_anchors": ["图片编辑", "填写标题会有更多赞哦", "笔记预览", "封面预览", "暂存离开", "发布"],
+      "elements": {
+        "final_title_input": {
+          "purpose": "填写最终小红书笔记标题",
+          "action": "fill",
+          "priority_locators": [
+            {"type": "container_css", "container_hint": "publish-page-container", "selector": "input", "near_text": "填写标题会有更多赞哦", "status": "recommended_with_context"},
+            {"type": "placeholder_text", "value": "填写标题会有更多赞哦", "scope": "publish_editor", "status": "pending_dom_verification"}
+          ],
+          "fallback_locators": [
+            {"type": "css", "value": "#web > div > div > div.publish-page-container > div > div > div.publish-page-content > div.publish-page-content-base > div > div.flex > div.input > div.d-input-wrapper.d-inline-block.c-input_inner > div > input", "risk": "长层级 selector，仅作 fallback"}
+          ],
+          "success_checks": ["input.value 等于目标标题", "右侧手机预览显示标题或标题片段"],
+          "failure_checks": ["输入后 input.value 为空", "标题超出限制或出现校验提示", "页面进入登录、验证码、人机校验或风控"]
+        },
+        "final_body_editor": {
+          "purpose": "填写最终小红书笔记正文和话题",
+          "action": "fill",
+          "priority_locators": [
+            {"type": "container_css", "container_hint": "publish-page-container", "selector": ".editor-container .editor-content div", "status": "recommended_from_observed_selector"}
+          ],
+          "fallback_locators": [
+            {"type": "css", "value": "#web > div > div > div.publish-page-container > div > div > div.publish-page-content > div.publish-page-content-base > div > div.editor-container > div.editor-content > div > div", "risk": "长层级 selector，仅作 fallback"}
+          ],
+          "success_checks": ["正文编辑器 textContent 包含目标正文片段", "如追加话题，textContent 包含 #话题 或话题 chip 文本"],
+          "failure_checks": ["输入后正文为空", "话题候选弹窗阻塞输入", "页面进入登录、验证码、人机校验或风控"]
+        },
+        "topic_suggestion_list": {
+          "purpose": "输入话题后选择候选话题",
+          "action": "select_optional",
+          "priority_locators": [
+            {"type": "container_text_match", "container": "#creator-editor-topic-container", "value_from": "topics[]", "note": "在候选容器内按目标话题文本匹配候选行"},
+            {"type": "visual_or_text", "value": "#", "scope": "topic_suggestion_popup", "note": "候选行左侧为话题名，右侧为浏览量"}
+          ],
+          "fallback_locators": [
+            {"type": "css", "value": "#creator-editor-topic-container > div.item.is-selected > span.name", "risk": "指向当前高亮候选项名称；.is-selected 会随键盘/鼠标选择变化，不应作为唯一定位条件"}
+          ],
+          "success_checks": ["正文区域或话题 chip 包含目标话题", "候选列表关闭或不再阻塞输入"],
+          "failure_checks": ["无匹配候选且无法直接保留话题文本", "候选列表遮挡后续操作"],
+          "needed_from_user": ["已选话题 chip selector"]
+        },
+        "schedule_publish_switch": {
+          "purpose": "打开定时发布设置",
+          "action": "click",
+          "priority_locators": [
+            {"type": "container_css", "container_hint": "publish-page-content-settings post-time-wrapper", "selector": ".custom-switch-switch", "status": "recommended_from_observed_selector"},
+            {"type": "text_or_context", "value": "定时发布", "scope": "publish_settings", "status": "pending_text_verification"}
+          ],
+          "fallback_locators": [
+            {"type": "css", "value": "#web > div > div > div.publish-page-container > div > div > div.publish-page-content > div.publish-page-content-settings > div.publish-page-content-settings-content > div.post-time-wrapper > div > div > div > div.custom-switch-switch > div > div > div > span", "risk": "指向开关内部 span；使用时应向上找到最近可点击 switch 容器"}
+          ],
+          "success_checks": ["定时发布开关处于开启状态", "页面出现日期/时间选择器或发布时间显示"],
+          "failure_checks": ["点击后开关状态未变化", "页面进入登录、验证码、人机校验或风控"],
+          "needed_from_user": ["开关打开后的截图", "日期选择器 selector", "时间选择器 selector"]
+        },
+        "schedule_datetime_picker": {
+          "purpose": "选择定时发布日期、小时和分钟",
+          "action": "select_datetime",
+          "priority_locators": [
+            {"type": "container_css", "container_hint": "post-time-wrapper date-picker-container", "selector": ".d-datepicker-content", "status": "observed"},
+            {"type": "text", "value": "2026年", "scope": "datepicker", "status": "visual_month_header"}
+          ],
+          "fallback_locators": [
+            {"type": "css", "value": "#web > div > div > div.publish-page-container > div > div > div.publish-page-content > div.publish-page-content-settings > div.publish-page-content-settings-content > div.post-time-wrapper > div.date-picker-container > div > div > div > div.d-datepicker-content", "risk": "长层级 selector，仅定位 datepicker 内容区；具体日期/小时/分钟仍需在容器内按文本选择"}
+          ],
+          "option_locator_examples": {
+            "date_cell_example": {
+              "type": "css",
+              "value": "body > div.d-popover.d-popover-default.post-time-date-picker-popover-class > div > div.d-datepicker-calendar > div.d-datepicker-dates-wrapper > div > div:nth-child(3) > div:nth-child(3) > div.d-datepicker-cell-center > div > span",
+              "risk": "示例日期单元格，nth-child 仅对应当前面板位置；实际应按目标日期文本匹配"
+            },
+            "hour_cell_example": {
+              "type": "css",
+              "value": "body > div.d-popover.d-popover-default.post-time-date-picker-popover-class > div > div.d-timepicker-body > div:nth-child(1) > div:nth-child(22) > span",
+              "risk": "示例小时单元格，nth-child 仅对应当前小时；实际应按目标小时文本匹配"
+            },
+            "minute_cell_example": {
+              "type": "css",
+              "value": "body > div.d-popover.d-popover-default.post-time-date-picker-popover-class > div > div.d-timepicker-body > div:nth-child(3) > div:nth-child(27) > span",
+              "risk": "示例分钟单元格，nth-child 仅对应当前分钟；实际应按目标分钟文本匹配"
+            }
+          },
+          "selection_strategy": [
+            "在 .post-time-date-picker-popover-class 浮层内按目标日期文本选择日期；如月份不匹配，点击月份切换箭头",
+            "在时间选择区第一列按目标小时文本选择小时",
+            "在时间选择区第三列按目标分钟文本选择分钟",
+            "校验下方完整时间显示为 YYYY-MM-DD HH:mm"
+          ],
+          "success_checks": ["页面显示完整定时时间且等于用户指定值", "底部红色按钮语义为定时发布"],
+          "failure_checks": ["目标时间不可选", "选择后显示时间与用户指定值不一致", "页面进入登录、验证码、人机校验或风控"],
+          "needed_from_user": ["日期单元格 selector", "月份切换箭头 selector", "小时选项 selector", "分钟选项 selector", "时间显示框 selector"]
+        },
+        "final_publish_button": {
+          "purpose": "立即发布按钮；点击前必须请求用户确认",
+          "action": "click_requires_user_confirmation",
+          "priority_locators": [
+            {"type": "text", "value": "发布", "scope": "publish_editor_footer"},
+            {"type": "css", "value": "div > div > button.ce-btn.bg-red", "scope": "publish_editor_footer", "note": "需校验当前未开启定时发布或当前模式为立即发布"}
+          ],
+          "success_checks": ["页面出现发布成功提示或笔记链接", "页面进入发布结果状态"],
+          "failure_checks": ["点击后出现内容校验错误", "页面进入登录、验证码、人机校验或风控", "点击后仍停留在编辑页且无提示"]
+        },
+        "scheduled_publish_button": {
+          "purpose": "定时发布确认按钮；选择定时时间后点击，点击前必须请求用户确认",
+          "action": "click_requires_user_confirmation",
+          "priority_locators": [
+            {"type": "css", "value": "div > div > button.ce-btn.bg-red", "scope": "publish_editor_footer", "note": "需校验定时发布已开启且页面显示用户指定时间"},
+            {"type": "text", "value": "发布", "scope": "publish_editor_footer", "status": "button_text_pending_verification"}
+          ],
+          "preconditions": ["定时发布开关已开启", "页面显示的定时时间等于用户确认的时间", "用户已最终确认定时发布"],
+          "success_checks": ["页面出现定时发布成功提示", "页面进入发布结果状态"],
+          "failure_checks": ["定时时间未设置或不匹配", "点击后出现内容校验错误", "页面进入登录、验证码、人机校验或风控"]
+        }
+      }
+    }
+  }
+}
